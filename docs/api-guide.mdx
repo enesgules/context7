@@ -139,6 +139,26 @@ curl "https://context7.com/api/v2/context?libraryId=/websites/uploadcare&query=i
 
 Documentation updates are relatively infrequent, so caching responses for several hours or days reduces API calls and improves performance.
 
+### Reduce Latency with `fast`
+
+[Search Library](/api-reference/search/search-for-libraries) and [Get Context](/api-reference/context/get-documentation-context) both accept a `fast` query parameter that skips the LLM reranking step and returns the top vector-search results directly:
+
+```bash
+curl "https://context7.com/api/v2/context?libraryId=/vercel/next.js&query=how%20to%20implement%20middleware&fast=true" \
+  -H "Authorization: Bearer CONTEXT7_API_KEY"
+```
+
+| Value | Behavior |
+|-------|----------|
+| `false` (default) | Runs LLM reranking on the vector-search matches before returning them. Slower, but results are ordered by relevance to your query. |
+| `true` | Returns the raw vector-search matches without reranking. Faster, but result order reflects vector similarity only, so less relevant snippets can rank higher. |
+
+<Tip>
+  Reach for `fast=true` when response time matters more than result ordering — for example, high-volume or latency-sensitive integrations. For one-off or precision-sensitive queries, leave reranking on (the default).
+</Tip>
+
+`fast` is only available when calling the API directly; the MCP server and `ctx7` CLI don't currently expose it, so MCP/CLI clients always get reranked results.
+
 ### Handle Rate Limits
 
 Implement exponential backoff for rate limit errors:
