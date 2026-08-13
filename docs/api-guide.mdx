@@ -173,6 +173,28 @@ curl "https://context7.com/api/v2/context?libraryId=/vercel/next.js@v15.1.8&quer
   -H "Authorization: Bearer CONTEXT7_API_KEY"
 ```
 
+## Fast Mode
+
+By default, [Get Context](/api-reference/context/get-documentation-context) and [Search Library](/api-reference/search/search-for-libraries) run an LLM reranking pass over the initial vector-search results to surface the snippets most relevant to your query. That reranking pass is the main source of latency on these endpoints.
+
+Pass `fast=true` to skip it and return the top vector-search results directly:
+
+```bash
+curl "https://context7.com/api/v2/context?libraryId=/vercel/next.js&query=how%20to%20use%20middleware&fast=true" \
+  -H "Authorization: Bearer CONTEXT7_API_KEY"
+```
+
+| Value | Behavior |
+|-------|----------|
+| `false` (default) | LLM reranks vector-search results for relevance. Slower, more accurate. |
+| `true` | Skips reranking and returns results ordered by vector similarity only. Faster, less precise. |
+
+Fast mode trades relevance quality for lower latency — it doesn't change how many results come back, only how they're ranked. Vector similarity alone is usually good enough when your query already names the library and a specific, narrow topic; it's less reliable for broad or ambiguous queries, where reranking has more impact on which results end up on top.
+
+<Tip>
+  Use `fast=true` for latency-sensitive integrations, like autocomplete or inline suggestions, where a slightly less precise ranking is an acceptable trade-off. Leave reranking on (the default) for one-shot queries where answer quality matters more than response time.
+</Tip>
+
 ## Error Handling
 
 The Context7 API uses standard HTTP status codes:
